@@ -4,7 +4,7 @@
  * - JANGAN PERNAH meng-cache request ke script.google.com / API backend.
  * ============================================================================ */
 
-const CACHE_NAME = 'kastoko-static-v5';
+const CACHE_NAME = 'kastoko-static-v6';
 const APP_SHELL = [
   './',
   './index.html',
