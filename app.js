@@ -373,14 +373,15 @@
   async function apiGet(action, extraParams = {}) {
     const url = new URL(state.settings.webAppUrl.trim());
     url.searchParams.set('action', action);
+    url.searchParams.set('_ts', String(Date.now())); // cache-buster tanpa header CORS ekstra
     if (state.settings.apiToken) url.searchParams.set('token', state.settings.apiToken);
     Object.entries(extraParams).forEach(([k, v]) => url.searchParams.set(k, v));
 
-    const res = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
+    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'Respons server gagal');
-    return json.data;
+    return json.data !== undefined ? json.data : json;
   }
 
   async function apiPost(action, data = {}) {
@@ -396,7 +397,7 @@
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'Respons server gagal');
-    return json.data;
+    return json.data !== undefined ? json.data : json;
   }
 
   async function syncFromBackend(silent = false) {
@@ -2646,17 +2647,24 @@
         showToast('Isi URL Web App Apps Script terlebih dahulu.', 'info');
         return;
       }
+      const prevUrl = state.settings.webAppUrl;
+      const prevTok = state.settings.apiToken;
+      const btn = $('#btnTestConn');
+      btn.disabled = true;
+      btn.textContent = 'Menguji...';
       try {
-        const prevUrl = state.settings.webAppUrl;
-        const prevTok = state.settings.apiToken;
         state.settings.webAppUrl = url;
         state.settings.apiToken = $('#settingApiToken').value.trim();
         const res = await apiGet('ping');
-        state.settings.webAppUrl = prevUrl;
-        state.settings.apiToken = prevTok;
-        showToast(`Koneksi sukses! (${res.app} v${res.version})`, 'success');
+        const label = res && res.app ? `${res.app} v${res.version || ''}`.trim() : 'KasToko';
+        showToast(`Koneksi sukses! (${label})`, 'success');
       } catch (err) {
         showToast(`Tes koneksi gagal: ${err.message}`, 'error');
+      } finally {
+        state.settings.webAppUrl = prevUrl;
+        state.settings.apiToken = prevTok;
+        btn.disabled = false;
+        btn.textContent = 'Tes Koneksi';
       }
     });
     $('#btnSaveSettings').addEventListener('click', async () => {
