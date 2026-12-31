@@ -1,0 +1,27 @@
+{
+  "name": "KasToko - Keuangan & Gudang",
+  "short_name": "KasToko",
+  "description": "Aplikasi keuangan toko, pencatatan gudang, stok opname, hutang piutang, dan rekap bulanan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "id",
+  "theme_color": "#183D32",
+  "background_color": "#F7F8F7",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
